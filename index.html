@@ -1,0 +1,342 @@
+
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#100d14">
+<title>18+ VIDEO CLUB</title>
+
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;background:#100d14;color:white;
+ font-family:Arial,sans-serif
+}
+header{
+ background:#211622;padding:20px;text-align:center;
+ border-bottom:2px solid #e83e65
+}
+header h1{color:#ff527d;margin:5px}
+nav{
+ display:flex;justify-content:space-around;
+ flex-wrap:wrap;gap:12px;padding:15px;
+ background:#29212d;position:sticky;top:0;z-index:5
+}
+nav a{color:white;text-decoration:none;font-size:14px}
+.hero{
+ text-align:center;padding:45px 15px;
+ background:linear-gradient(135deg,#40152d,#17111e)
+}
+.section{padding:20px 15px}
+.grid{
+ display:grid;grid-template-columns:repeat(2,1fr);
+ gap:12px
+}
+.card{
+ background:#251f2a;border:1px solid #493347;
+ border-radius:13px;padding:15px;text-align:center
+}
+.thumb{
+ height:110px;background:#403443;border-radius:9px;
+ display:grid;place-items:center;font-size:32px
+}
+button{
+ border:0;border-radius:8px;padding:12px 17px;
+ background:#e83e65;color:white;font-weight:bold;
+ margin:5px;cursor:pointer
+}
+input{
+ display:block;width:100%;padding:13px;margin:9px 0;
+ border:1px solid #59465b;border-radius:8px;
+ background:#1c1721;color:white
+}
+label{display:block;margin:12px 0}
+label input{display:inline;width:auto}
+.price{color:#ff7598}
+.status{color:#5ce5a1}
+.hidden{display:none}
+.message{color:#ffbdcf;overflow-wrap:anywhere}
+footer{
+ text-align:center;padding:25px;color:#aaa;
+ background:#211622
+}
+@media(max-width:400px){
+ .grid{grid-template-columns:1fr}
+}
+</style>
+</head>
+
+<body>
+
+<header>
+<h1>18+ VIDEO CLUB</h1>
+<p>Premium Entertainment Platform</p>
+</header>
+
+<nav>
+<a href="#home">Home</a>
+<a href="#free">Free</a>
+<a href="#premium">Premium</a>
+<a href="#plans">Plans</a>
+<a href="#account">Account</a>
+</nav>
+
+<div class="hero" id="home">
+<h2>Welcome to 18+ VIDEO CLUB</h2>
+<p>Your Private Entertainment Membership</p>
+<button onclick="goTo('free')">Explore Videos</button>
+</div>
+
+<div class="section" id="free">
+<h2>▶ Free Videos</h2>
+<div class="grid">
+<div class="card">
+<div class="thumb">▶</div>
+<h3>Free Demo 01</h3>
+<p>Free Preview</p>
+</div>
+<div class="card">
+<div class="thumb">▶</div>
+<h3>Free Demo 02</h3>
+<p>Free Preview</p>
+</div>
+</div>
+</div>
+
+<div class="section" id="premium">
+<h2>👑 Premium Videos</h2>
+<div class="grid">
+<div class="card">
+<div class="thumb">🔒</div>
+<h3>Premium Demo 01</h3>
+<p class="price">Members Only</p>
+</div>
+<div class="card">
+<div class="thumb">🔒</div>
+<h3>Premium Demo 02</h3>
+<p class="price">Members Only</p>
+</div>
+</div>
+<p>Premium वीडियो के लिए वास्तविक सदस्यता सत्यापन आवश्यक होगा।</p>
+</div>
+
+<div class="section" id="plans">
+<h2>💎 Membership Plans</h2>
+<div class="card">
+<h3>Monthly Membership</h3>
+<p class="price">Payment Setup Pending</p>
+<p>भुगतान सुविधा अभी उपलब्ध नहीं है।</p>
+</div>
+</div>
+
+<div class="section" id="account">
+
+<div class="card" id="authBox">
+<h2>👤 Member Registration / Login</h2>
+
+<input id="memberName" placeholder="अपना नाम">
+
+<input id="memberEmail" type="email"
+placeholder="अपना Email">
+
+<input id="memberPassword" type="password"
+placeholder="Password (कम से कम 6 अक्षर)">
+
+<label>
+<input type="checkbox" id="ageConfirm">
+मैं पुष्टि करता/करती हूँ कि मेरी उम्र 18 वर्ष या अधिक है।
+</label>
+
+<p class="message">
+यह केवल उम्र की स्व-घोषणा है, वास्तविक उम्र सत्यापन नहीं।
+</p>
+
+<button onclick="registerMember()">Register</button>
+<button onclick="loginMember()">Login</button>
+
+<p id="authMessage" class="message"></p>
+</div>
+
+<div class="card hidden" id="dashboard">
+<h2>👑 My Account</h2>
+<p id="welcome"></p>
+<p id="emailDisplay"></p>
+<p class="status" id="memberStatus">Free Member</p>
+<button onclick="logoutMember()">Logout</button>
+</div>
+
+</div>
+
+<footer>
+<h3>18+ VIDEO CLUB</h3>
+<p>Legal and consensual content only.</p>
+<p>Privacy | Contact | Terms</p>
+</footer>
+
+<script type="module">
+
+import {
+ initializeApp
+} from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
+
+import {
+ getAuth,
+ createUserWithEmailAndPassword,
+ signInWithEmailAndPassword,
+ signOut,
+ onAuthStateChanged
+} from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
+
+import {
+ getFirestore,
+ doc,
+ setDoc,
+ getDoc,
+ serverTimestamp
+} from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
+
+const firebaseConfig = {
+ apiKey: "AIzaSyBpVwGPePtnT252-MVgrAeTJtk-BA0cSaw",
+ authDomain: "plus-video-club.firebaseapp.com",
+ projectId: "plus-video-club",
+ storageBucket: "plus-video-club.firebasestorage.app",
+ messagingSenderId: "142564363820",
+ appId: "1:142564363820:web:08e0d4c3173e7973a60b89",
+ measurementId: "G-H92RT1EZHP"
+};
+
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const db = getFirestore(app);
+
+window.goTo = function(id){
+ document.getElementById(id).scrollIntoView({
+  behavior:"smooth"
+ });
+};
+
+function showMessage(message){
+ document.getElementById("authMessage").textContent=message;
+}
+
+window.registerMember = async function(){
+
+ const name=document.getElementById("memberName").value.trim();
+ const email=document.getElementById("memberEmail").value.trim();
+ const password=document.getElementById("memberPassword").value;
+ const age=document.getElementById("ageConfirm").checked;
+
+ if(!age){
+  showMessage("18+ उम्र की पुष्टि जरूरी है।");
+  return;
+ }
+
+ if(name.length<2){
+  showMessage("सही नाम लिखें।");
+  return;
+ }
+
+ if(password.length<6){
+  showMessage("Password कम से कम 6 अक्षर का होना चाहिए।");
+  return;
+ }
+
+ try{
+  showMessage("Registration हो रहा है...");
+
+  const result=await createUserWithEmailAndPassword(
+   auth,email,password
+  );
+
+  await setDoc(doc(db,"members",result.user.uid),{
+   name:name,
+   email:result.user.email,
+   ageDeclarationAccepted:true,
+   createdAt:serverTimestamp()
+  });
+
+  showMessage("Registration सफल हुआ!");
+
+ }catch(error){
+  showMessage("Error: "+error.message);
+ }
+};
+
+window.loginMember = async function(){
+
+ const email=document.getElementById("memberEmail").value.trim();
+ const password=document.getElementById("memberPassword").value;
+
+ if(!email || !password){
+  showMessage("Email और Password डालें।");
+  return;
+ }
+
+ try{
+  showMessage("Login हो रहा है...");
+
+  await signInWithEmailAndPassword(
+   auth,email,password
+  );
+
+  showMessage("Login सफल हुआ!");
+
+ }catch(error){
+  showMessage("Login Error: "+error.message);
+ }
+};
+
+window.logoutMember = async function(){
+ try{
+  await signOut(auth);
+  showMessage("Logout सफल हुआ!");
+ }catch(error){
+  showMessage("Error: "+error.message);
+ }
+};
+
+onAuthStateChanged(auth,async(user)=>{
+
+ const authBox=document.getElementById("authBox");
+ const dashboard=document.getElementById("dashboard");
+
+ if(user){
+
+  authBox.classList.add("hidden");
+  dashboard.classList.remove("hidden");
+
+  document.getElementById("emailDisplay").textContent=
+   "Email: "+user.email;
+
+  try{
+   const memberRef=doc(db,"members",user.uid);
+   const memberSnap=await getDoc(memberRef);
+
+   if(memberSnap.exists()){
+    const data=memberSnap.data();
+    document.getElementById("welcome").textContent=
+     "Welcome, "+data.name;
+   }else{
+    document.getElementById("welcome").textContent=
+     "Welcome, Member";
+   }
+
+   document.getElementById("memberStatus").textContent=
+    "Free Member";
+
+  }catch(error){
+   document.getElementById("welcome").textContent=
+    "Profile load नहीं हुआ: "+error.message;
+  }
+
+ }else{
+  authBox.classList.remove("hidden");
+  dashboard.classList.add("hidden");
+ }
+});
+
+</script>
+
+</body>
+</html>
